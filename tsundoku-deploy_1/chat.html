@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Concierge — Tsundoku</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header" id="site-header"></header>
+
+<main class="page">
+  <h1 class="serif" style="margin:0 0 4px;font-size:26px;">Reading Concierge</h1>
+  <p class="section-reason" style="margin-bottom:20px;">Talk through what you're in the mood for. Uses your own API key — nothing here is ever billed to us.</p>
+
+  <div class="chat-shell">
+    <div class="chat-key-setup" id="key-setup">
+      <h2>Connect your own API key</h2>
+      <p>This never leaves your browser except to be forwarded directly to the provider you pick, to make the call — we don't store it, log it, or use it for anything of ours. Clear it any time with the button below.</p>
+      <form class="key-form" id="key-form">
+        <select id="provider-select" aria-label="Provider">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Google (Gemini)</option>
+          <option value="openai_compatible">Custom / OpenAI-compatible</option>
+        </select>
+        <input type="text" id="base-url-input" placeholder="Base URL (e.g. https://openrouter.ai/api/v1)" hidden>
+        <input type="password" id="key-input" placeholder="Paste your API key" required autocomplete="off">
+        <input type="text" id="model-input" placeholder="Model (optional — sensible default used)">
+        <button type="submit" class="btn btn-primary">Save &amp; start chatting</button>
+      </form>
+      <p class="key-note">🔒 Stored only in this browser's local storage, on this device. <button type="button" class="btn-quiet" id="clear-key-btn" style="background:none;border:none;cursor:pointer;padding:0;">Clear saved key</button></p>
+    </div>
+
+    <div id="chat-interface" hidden>
+      <div class="chat-log" id="chat-log" aria-live="polite"></div>
+      <form class="chat-input-row" id="chat-form">
+        <label for="chat-textarea" class="visually-hidden">Message the Reading Concierge</label>
+        <textarea id="chat-textarea" rows="2" placeholder="\"I want something dark and under 300 pages\"" required></textarea>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+      <p style="text-align:center;margin-top:10px;">
+        <button type="button" class="btn-quiet" id="switch-key-btn" style="background:none;border:none;cursor:pointer;">Switch provider or key</button>
+      </p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script type="module" src="js/chat.js"></script>
+</body>
+</html>

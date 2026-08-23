@@ -1,0 +1,30 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+  command = "true"  # static site, nothing to compile
+
+[functions]
+  node_bundler = "esbuild"
+
+# Security headers. CSP is intentionally scoped to exactly what this app
+# calls: our own same-origin assets/functions, www.googleapis.com for the
+# direct-from-browser Google Books lookup (see js/openlibrary.js for why
+# this moved client-side — Netlify's server IP got consistently blocked/
+# deprioritized by both Google Books and Open Library), books.google.com
+# and covers.openlibrary.org for the cover *images* themselves, esm.sh for
+# the (optionally loaded) Supabase client, *.supabase.co for optional cloud
+# sync, and Google Fonts for the Fraunces/Plus Jakarta Sans typefaces
+# (stylesheet from fonts.googleapis.com, the actual font files from
+# fonts.gstatic.com). openlibrary.org is NOT in connect-src — its
+# search.json is only ever called from the server-side fallback function
+# (cover-lookup.mts), never the browser. The LLM chat call also stays
+# server-side (llm-chat.mts).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data: https://covers.openlibrary.org https://books.google.com; connect-src 'self' https://www.googleapis.com https://esm.sh https://*.supabase.co; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+

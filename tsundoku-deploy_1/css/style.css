@@ -1,0 +1,398 @@
+/* ===========================================================
+   Tsundoku — shared design system
+   Warm, literary, cover-forward. No external CSS framework —
+   see README for why (keeps the deploy dependency-free and the
+   design intentional rather than utility-class soup).
+   =========================================================== */
+
+:root {
+  /* "Sunset Lounge" — warm cream + terracotta + plum, soft rounded
+     surfaces and glow shadows instead of hard edges. Variable NAMES are
+     kept from the previous palette on purpose (same semantic roles),
+     only the values moved — every rule below that reads a token picks
+     up the new look automatically. */
+  --cream: #fff8ef;
+  --paper: #ffffff;
+  --ink: #4b2e39;
+  --ink-soft: #9c8578;
+  --line: #f3e6d8;
+  --green: #8fa37e;
+  --green-deep: #4b2e39;
+  --amber: #e8734a;
+  --amber-soft: #ffeedc;
+  --danger: #c2465b;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 22px rgba(75, 46, 57, 0.12);
+  --shadow-lg: 0 20px 44px rgba(75, 46, 57, 0.18);
+  --max-width: 1120px;
+}
+
+* { box-sizing: border-box; }
+
+/* Belt-and-suspenders: the native `hidden` attribute is just a low-priority
+   user-agent style (`[hidden]{display:none}`), so any author rule that sets
+   `display` on the same element (e.g. `.btn{display:inline-flex}`) silently
+   un-hides it, since author styles always beat user-agent styles regardless
+   of specificity. This guarantees `hidden` always wins, everywhere. */
+[hidden] { display: none !important; }
+
+/* ---------- Squircle corners — tried, reverted ----------
+   An earlier pass added Apple-style "squircle" continuous corners via an
+   SVG clip-path on several cards. The problem: clipPathUnits="objectBoundingBox"
+   stretches the same curve non-uniformly to fit whatever box it's applied
+   to, so on a wide, short card that stretch was aggressive enough to cut
+   into real content near the edges (book titles/authors, Blind Date's
+   description text). Pulled entirely — every element below is back to a
+   plain, predictable border-radius. Book cover art specifically is now
+   square-cornered on purpose (see the "Book card" section below), which is
+   a separate, deliberate design choice, not a bugfix. */
+
+/* ---------- Scroll smoothness ----------
+   True 120Hz adaptive refresh ("ProMotion") is hardware/OS/browser-level —
+   no amount of CSS/JS turns it on, it's already automatic in Safari on a
+   supported display. What the page *can* do is remove the common causes of
+   janky scrolling so motion rides along with it as smoothly as possible:
+   momentum scrolling on touch, no sideways rail-drag fighting the page's
+   own vertical scroll, and GPU-composited (transform/opacity-only) motion
+   instead of anything that forces layout on every frame. */
+html { scroll-behavior: smooth; }
+body { -webkit-overflow-scrolling: touch; }
+.rail { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+button { font-family: inherit; }
+
+.serif { font-family: 'Fraunces', Georgia, "Times New Roman", serif; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Header ---------- */
+header.site-header {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: var(--max-width); margin: 0 auto;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap; row-gap: 10px;
+  padding: 13px 20px;
+}
+.logo {
+  font-family: 'Fraunces', Georgia, serif; font-size: 21px; font-weight: 600;
+  color: var(--green-deep); text-decoration: none; flex-shrink: 0;
+  white-space: nowrap;
+}
+.logo span.mark { color: var(--amber); }
+.main-nav { display: flex; gap: 4px; flex-shrink: 0; }
+.main-nav a {
+  font-size: 14px; font-weight: 600; text-decoration: none;
+  color: var(--ink-soft); padding: 8px 10px; border-radius: 8px;
+}
+.main-nav a:hover, .main-nav a.active { color: var(--green-deep); background: var(--amber-soft); }
+.search-wrap { flex: 1; max-width: 420px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 9px 14px 9px 36px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--cream); font-size: 14px; color: var(--ink);
+}
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--ink-soft); pointer-events: none; }
+
+/* Site-wide "you're signed in" indicator — lives in the header so it's
+   visible on every page, not only the Shelf page where cloud sync is
+   configured. Empty/absent entirely when signed out or sync isn't set up
+   for this deployment (no dead UI). */
+.auth-chip {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 600; color: var(--green-deep);
+  background: var(--amber-soft); padding: 6px 12px; border-radius: 999px;
+}
+.auth-signout {
+  background: none; border: none; padding: 0; margin: 0;
+  font-size: 12.5px; font-weight: 700; color: var(--amber);
+  cursor: pointer; text-decoration: underline;
+}
+.auth-signout:hover { color: var(--danger); }
+
+/* Below this width there isn't room for logo + nav + search on one line.
+   Rather than hide the nav (which would strand mobile visitors with no
+   way to reach My Shelf or the Concierge), the search bar drops to its
+   own full-width row and the nav stays put — every page stays reachable
+   at every screen size, per the skill's mobile-first rule. */
+@media (max-width: 780px) {
+  .search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
+}
+
+@media (max-width: 460px) {
+  .main-nav { gap: 2px; }
+  .main-nav a { padding: 8px 7px; font-size: 13px; }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none;
+}
+.btn-primary { background: var(--amber); color: var(--cream); }
+.btn-primary:hover { background: #c95f38; }
+.btn-secondary { background: var(--paper); color: var(--green-deep); border-color: var(--line); }
+.btn-secondary:hover { border-color: var(--green); background: var(--amber-soft); }
+.btn-danger-quiet { background: transparent; color: var(--danger); border-color: var(--line); }
+.btn-quiet { background: none; border: none; color: var(--green-deep); font-weight: 700; font-size: 13px; cursor: pointer; padding: 0; text-decoration: none; }
+.btn-quiet:after { content: " →"; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- Layout ---------- */
+main.page { max-width: var(--max-width); margin: 0 auto; padding: 28px 20px 72px; }
+.section { margin-bottom: 42px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.section-title { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 22px; margin: 0; }
+.section-reason { font-size: 13px; color: var(--ink-soft); margin: 0 0 16px; }
+
+.rail-nav { display: flex; gap: 6px; flex-shrink: 0; }
+.rail-btn {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--paper); cursor: pointer; color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.rail-btn:hover { background: var(--amber-soft); color: var(--green-deep); }
+
+.rail-viewport { position: relative; }
+.rail { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.rail:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+/* "There's more — scroll right" cue. Sits outside the scrolling element
+   so it stays fixed at the viewport edge instead of scrolling away with
+   the content, and only shows up when there's genuinely more to see
+   (toggled from JS based on actual scroll position). */
+.rail-fade {
+  position: absolute; top: 0; right: 0; bottom: 8px; width: 64px;
+  background: linear-gradient(to right, transparent, var(--cream) 78%);
+  pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+}
+.rail-fade.visible { opacity: 1; }
+
+/* ---------- Book card ---------- */
+.book-card { scroll-snap-align: start; flex: 0 0 148px; text-decoration: none; color: inherit; border-radius: 0; }
+.book-card .book-cover { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.book-card:hover .book-cover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .book-card .book-cover { transition: none; }
+}
+.book-card:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.book-cover {
+  width: 148px; height: 210px; border-radius: 0; filter: drop-shadow(var(--shadow));
+  background-size: cover; background-position: center; margin-bottom: 9px;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  position: relative;
+}
+.book-cover.placeholder { color: #fff; font-family: 'Fraunces', Georgia, serif; font-weight: 600; text-align: center; padding: 14px; line-height: 1.3; font-size: 13px; }
+.book-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-meta-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; margin-bottom: 2px; }
+.book-meta-author { font-size: 12px; color: var(--ink-soft); margin-bottom: 4px; }
+.book-rating { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-soft); }
+.stars { color: var(--amber); letter-spacing: 1px; font-size: 12px; }
+.social-proof, .reason-badge {
+  font-size: 11px; color: var(--green-deep); background: var(--amber-soft);
+  border-radius: 6px; padding: 3px 7px; display: inline-block; margin-top: 5px;
+}
+.save-btn {
+  position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(75,46,57,0.55); color: var(--cream); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; backdrop-filter: blur(2px);
+}
+.save-btn.saved { background: var(--amber); color: var(--cream); }
+
+/* grid variant for full browse / shelf pages */
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 20px 16px; }
+
+/* ---------- Chips (facets) ---------- */
+.chip-row { display: flex; flex-wrap: wrap; gap: 9px; }
+.chip {
+  padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--paper); font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.chip:hover { border-color: var(--green); background: var(--amber-soft); }
+.chip.active { background: var(--green-deep); border-color: var(--green-deep); color: var(--cream); }
+
+/* ---------- Streak badge ---------- */
+.streak-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px; background: var(--amber-soft); color: var(--green-deep); margin-bottom: 16px; }
+.streak-best { font-weight: 600; color: var(--ink-soft); }
+
+/* ---------- Personal strip ---------- */
+/* auto-fill (not a fixed 2-column grid) so this can hold as many
+   "currently reading" + "up next" cards as the shelf actually has,
+   wrapping to new rows instead of silently only ever showing one of each. */
+.personal-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 44px; }
+@media (max-width: 720px) { .personal-strip { grid-template-columns: 1fr; } }
+.strip-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; gap: 16px; align-items: center; }
+.strip-cover { width: 56px; height: 82px; border-radius: 0; flex-shrink: 0; background-size: cover; background-position: center; filter: drop-shadow(var(--shadow)); }
+.strip-body { flex: 1; min-width: 0; }
+.strip-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 700; margin-bottom: 4px; }
+.strip-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.strip-author { font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+.progress-track { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.progress-fill { height: 100%; background: var(--amber); border-radius: 99px; }
+.progress-caption { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+.empty-strip { text-align: center; padding: 40px 20px; color: var(--ink-soft); font-size: 14px; }
+
+/* "+N more" card shown once a reading/want list runs past its on-page cap */
+.strip-card.strip-more { justify-content: center; text-decoration: none; border-style: dashed; cursor: pointer; }
+.strip-card.strip-more:hover { border-color: var(--amber); background: var(--amber-soft); }
+.strip-more-body { text-align: center; }
+.strip-more-body .strip-title { margin-bottom: 4px; }
+.strip-more-body .strip-author { margin-bottom: 0; color: var(--amber); font-weight: 700; }
+
+/* ---------- Blind date with a book ---------- */
+.blind-date-card { background: var(--paper); border: 1px dashed var(--line); border-radius: var(--radius); padding: 26px 28px; }
+.blind-date-intro .section-title { margin-bottom: 4px; }
+.blind-date-intro .chip-row { margin-top: 16px; }
+.blind-date-result { margin-top: 20px; }
+.mystery-card { display: flex; gap: 22px; align-items: flex-start; }
+@media (max-width: 640px) { .mystery-card { flex-direction: column; } }
+.mystery-cover {
+  width: 130px; height: 185px; flex-shrink: 0; border-radius: 0; filter: drop-shadow(var(--shadow));
+  background: linear-gradient(135deg, var(--ink), var(--green-deep));
+  display: flex; align-items: center; justify-content: center; color: var(--cream);
+}
+.mystery-cover.placeholder { font-family: 'Fraunces', Georgia, serif; font-weight: 600; text-align: center; padding: 14px; font-size: 14px; background-size: cover; background-position: center; }
+.mystery-body { flex: 1; min-width: 0; }
+.mystery-description { font-size: 14.5px; line-height: 1.6; color: var(--ink); margin: 10px 0; max-width: 55ch; }
+.mystery-meta { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 14px; font-style: italic; }
+.mystery-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Swipe deck (Vibe Match) ---------- */
+.vibe-screen { max-width: 420px; margin: 0 auto; padding: 20px; text-align: center; }
+.vibe-intro h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 30px; margin: 10px 0 8px; }
+.vibe-intro p { color: var(--ink-soft); font-size: 15px; line-height: 1.5; margin-bottom: 26px; }
+.deck-stack { position: relative; height: 420px; margin: 0 auto 22px; }
+.swipe-card {
+  position: absolute; inset: 0; background: var(--paper); border-radius: 18px; filter: drop-shadow(var(--shadow-lg));
+  display: flex; flex-direction: column; overflow: hidden; touch-action: pan-y; will-change: transform;
+  border: 1px solid var(--line);
+}
+.swipe-card .cover-area { flex: 1; background-size: cover; background-position: center; position: relative; }
+.swipe-card .cover-area .stamp {
+  position: absolute; top: 18px; font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 26px;
+  border: 4px solid; border-radius: 14px; padding: 4px 14px; opacity: 0; transform: rotate(-18deg);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.swipe-card .stamp.like { left: 18px; color: var(--green); border-color: var(--green); }
+.swipe-card .stamp.skip { right: 18px; color: var(--danger); border-color: var(--danger); transform: rotate(18deg); }
+.swipe-card .info { padding: 16px 18px; text-align: left; }
+.swipe-card .info h3 { margin: 0 0 2px; font-size: 17px; font-family: 'Fraunces', Georgia, serif; font-weight: 600; }
+.swipe-card .info .author { font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
+.swipe-card .info .blurb { font-size: 13px; color: var(--ink); line-height: 1.4; }
+.vibe-controls { display: flex; justify-content: center; gap: 22px; margin-top: 6px; }
+.vibe-controls button {
+  width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper);
+  font-size: 24px; cursor: pointer; box-shadow: var(--shadow);
+}
+.vibe-controls .skip-btn { color: var(--danger); }
+.vibe-controls .like-btn { color: var(--green); }
+.vibe-progress { font-size: 12px; color: var(--ink-soft); margin-bottom: 18px; }
+.vibe-skip-link { margin-top: 18px; font-size: 13px; }
+
+/* ---------- Book detail ---------- */
+.detail-hero { display: grid; grid-template-columns: 220px 1fr; gap: 32px; margin-bottom: 36px; }
+@media (max-width: 640px) { .detail-hero { grid-template-columns: 1fr; } }
+.detail-cover { width: 100%; max-width: 220px; aspect-ratio: 2/3; border-radius: 0; filter: drop-shadow(var(--shadow-lg)); background-size: cover; background-position: center; }
+.detail-info h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 30px; margin: 0 0 4px; }
+.detail-info .author { font-size: 16px; color: var(--ink-soft); margin-bottom: 14px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tag-pill { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--amber-soft); color: var(--green-deep); }
+.detail-blurb { font-size: 15px; line-height: 1.6; color: var(--ink); margin-bottom: 20px; max-width: 60ch; }
+.detail-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.rating-block { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.rating-input { display: flex; gap: 3px; }
+.rating-input button { background: none; border: none; font-size: 24px; color: var(--line); cursor: pointer; padding: 0; }
+.rating-input button.filled, .rating-input button:hover, .rating-input button:hover ~ button { color: var(--amber); }
+.social-proof-line { font-size: 13.5px; color: var(--green-deep); background: var(--amber-soft); padding: 8px 14px; border-radius: 10px; margin-top: 16px; display: inline-block; }
+
+/* ---------- Reading timer (habit-building mechanic) ---------- */
+.timer-widget { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin-top: 20px; max-width: 60ch; }
+.timer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.timer-title { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 17px; margin: 0; }
+.timer-presets { display: flex; gap: 6px; }
+.timer-preset { font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--cream); color: var(--ink-soft); cursor: pointer; }
+.timer-preset.active { background: var(--green-deep); border-color: var(--green-deep); color: var(--cream); }
+.timer-display { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 44px; text-align: center; padding: 10px 0 18px; color: var(--green-deep); letter-spacing: 1px; }
+.timer-controls { display: flex; justify-content: center; gap: 10px; }
+
+/* ---------- "Where to find it" (buy / borrow links) ---------- */
+.find-it { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); max-width: 60ch; }
+.find-it-title { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 18px; margin: 0 0 4px; }
+.find-it-note { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 16px; line-height: 1.5; }
+.find-it-group { margin-bottom: 14px; }
+.find-it-group:last-child { margin-bottom: 0; }
+.find-it-group-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--ink-soft); margin-bottom: 8px; }
+.find-it-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.find-it-link {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
+  text-decoration: none; color: var(--ink);
+}
+.find-it-link svg { color: var(--ink-soft); flex-shrink: 0; }
+.find-it-link:hover { border-color: var(--amber); background: var(--amber-soft); color: var(--green-deep); }
+.find-it-link:hover svg { color: var(--amber); }
+
+/* ---------- Chat ---------- */
+.chat-shell { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; height: calc(100vh - 130px); }
+.chat-key-setup { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; margin-bottom: 20px; }
+.chat-key-setup h2 { margin: 0 0 8px; font-size: 17px; }
+.chat-key-setup p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 14px; }
+.key-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.key-form select, .key-form input { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 13.5px; background: var(--cream); }
+.key-form input { flex: 1; min-width: 200px; }
+.key-note { font-size: 12px; color: var(--ink-soft); margin-top: 10px; display: flex; gap: 6px; align-items: flex-start; }
+.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 6px 2px 16px; }
+.chat-msg { max-width: 78%; padding: 11px 15px; border-radius: 16px; font-size: 14px; line-height: 1.5; }
+.chat-msg.user { align-self: flex-end; background: var(--green-deep); color: var(--cream); border-bottom-right-radius: 4px; }
+.chat-msg.assistant { align-self: flex-start; background: var(--paper); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.chat-msg.system-note { align-self: center; font-size: 12.5px; color: var(--ink-soft); background: none; }
+.chat-input-row { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.chat-input-row textarea { flex: 1; resize: none; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-family: inherit; background: var(--paper); }
+
+/* ---------- Reading Wrapped ---------- */
+.wrapped-poster {
+  max-width: 480px; margin: 20px auto 0; padding: 40px 32px; border-radius: 28px; text-align: center;
+  background: linear-gradient(160deg, var(--green-deep) 0%, #2f1c24 100%); color: var(--cream);
+  filter: drop-shadow(var(--shadow-lg));
+}
+.wrapped-kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.7; margin-bottom: 14px; }
+.wrapped-personality { font-size: 30px; font-weight: 600; margin: 0 0 6px; line-height: 1.2; }
+.wrapped-sub { font-size: 14px; opacity: 0.85; margin: 0 0 26px; }
+.wrapped-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
+.wrapped-stat-value { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 30px; }
+.wrapped-stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; margin-top: 2px; }
+.wrapped-longest { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.18); }
+.wrapped-longest-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; margin-bottom: 4px; }
+.wrapped-longest-title { font-weight: 700; font-size: 15px; }
+.wrapped-longest-pages { font-weight: 500; opacity: 0.75; }
+.wrapped-actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+
+/* ---------- Empty / error states ---------- */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--ink-soft); }
+.empty-state h3 { color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+.inline-error { background: #fbeaec; border: 1px solid #eec3c9; color: #7a2233; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; }
+
+/* ---------- Footer ---------- */
+footer.site-footer { border-top: 1px solid var(--line); padding: 26px 20px; text-align: center; font-size: 12.5px; color: var(--ink-soft); }
+footer.site-footer a { color: var(--green-deep); font-weight: 600; }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--green-deep); color: var(--cream); padding: 10px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow-lg); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }

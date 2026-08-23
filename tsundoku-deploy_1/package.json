@@ -1,0 +1,15 @@
+{
+  "name": "tsundoku",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browse book recommendations, swipe to find your vibe, and build the reading pile you'll actually get to.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "npx serve . -l 8888"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^2.8.2"
+  }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tsundoku — Books worth stacking up</title>
+<meta name="description" content="Browse book recommendations, swipe to find your vibe, and build the reading pile you'll actually get to.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header" id="site-header"></header>
+
+<!-- Vibe Match onboarding — shown only until the visitor has swiped at least once -->
+<section id="vibe-match-screen" class="vibe-screen" hidden>
+  <div class="vibe-intro">
+    <h1 class="serif">What's your vibe today?</h1>
+    <p>Swipe through a few covers — right if it calls to you, left if it doesn't. Takes about 15 seconds, no account needed, and your homepage builds itself around it.</p>
+  </div>
+  <div class="vibe-progress" id="vibe-progress"></div>
+  <div class="deck-stack" id="deck-stack"></div>
+  <div class="vibe-controls">
+    <button type="button" class="skip-btn" id="swipe-left-btn" aria-label="Not for me">✕</button>
+    <button type="button" class="like-btn" id="swipe-right-btn" aria-label="Into it">♥</button>
+  </div>
+  <div class="vibe-skip-link">
+    <button type="button" class="btn-quiet" id="skip-vibe-match" style="background:none;border:none;cursor:pointer;">Skip and just browse everything</button>
+  </div>
+</section>
+
+<main class="page" id="main-content" hidden>
+
+  <div id="streak-badge"></div>
+
+  <section class="personal-strip" id="personal-strip" aria-label="Your reading activity"></section>
+
+  <section class="section" id="rail-because" aria-label="Personalized recommendations"></section>
+
+  <section class="section" aria-label="Staff picks">
+    <div id="rail-staff"></div>
+  </section>
+
+  <section class="section" aria-label="Philosophy and reflection">
+    <div id="rail-philosophy"></div>
+  </section>
+
+  <section class="section" aria-label="Quick reads">
+    <div id="rail-quick"></div>
+  </section>
+
+  <section class="section" aria-label="Blind date with a book">
+    <div id="blind-date-section"></div>
+  </section>
+
+  <section class="section" id="browse" aria-label="Browse by mood or genre">
+    <div class="section-head" style="margin-bottom: 16px;">
+      <h2 class="section-title">Browse by mood</h2>
+    </div>
+    <div class="chip-row" id="mood-chips"></div>
+  </section>
+
+  <section class="section" id="results-section" aria-label="Search or browse results" hidden>
+    <div class="section-head" style="margin-bottom: 16px;">
+      <h2 class="section-title" id="results-title">Results</h2>
+      <button type="button" class="btn-quiet" id="clear-results" style="background:none;border:none;cursor:pointer;">Clear</button>
+    </div>
+    <div class="book-grid" id="results-grid"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script type="module" src="js/home.js"></script>
+</body>
+</html>
